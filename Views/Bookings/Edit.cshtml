@@ -1,0 +1,195 @@
+﻿@model EventEaseSystem.Models.Booking
+
+@{
+    ViewData["Title"] = "Edit Booking";
+}
+
+<div class="container py-5">
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Edit Booking</h2>
+        <p class="text-muted">Update the booking details below</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Edit Form -->
+        <div class="col-lg-6">
+            <div class="booking-form-card h-100">
+
+                <form asp-action="Edit" method="post">
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <input type="hidden" asp-for="BookingId" />
+
+                    <!-- Venue -->
+                    <div class="mb-3">
+                        <label asp-for="VenueId" class="form-label">Venue Name</label>
+                        <select asp-for="VenueId" class="form-select" asp-items="ViewBag.VenueId"></select>
+                        <span asp-validation-for="VenueId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Event -->
+                    <div class="mb-3">
+                        <label asp-for="EventId" class="form-label"> Event Name</label>
+                        <select asp-for="EventId" class="form-select" asp-items="ViewBag.EventId"></select>
+                        <span asp-validation-for="EventId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Customer Name -->
+                    <div class="mb-3">
+                        <label asp-for="CustomerName" class="form-label"></label>
+                        <input asp-for="CustomerName" class="form-control" />
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+
+                    <!-- Booking Date -->
+                    <div class="mb-3">
+                        <label asp-for="BookingDate" class="form-label">Booking Date</label>
+                        <input asp-for="BookingDate" type="date" class="form-control" />
+                        <span asp-validation-for="BookingDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select">
+                            <option>Pending</option>
+                            <option>Approved</option>
+                            <option>Rejected</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Created At -->
+                    <div class="mb-3">
+                        <label asp-for="CreatedAt" class="form-label"> Created Date</label>
+                        <input asp-for="CreatedAt"
+                               class="form-control"
+                               type="datetime-local"
+                               value="@Model.CreatedAt.ToString("yyyy-MM-ddTHH:mm")"
+                               readonly />
+                        <span asp-validation-for="CreatedAt" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-create">
+                            Save Changes
+                        </button>
+
+                        <a asp-action="Index" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="col-lg-6">
+
+            <!-- Event Preview -->
+            <div class="preview-card mb-4">
+                <h4 class="fw-bold mb-3">Selected Event</h4>
+
+                @if (!string.IsNullOrEmpty(Model.Event?.ImageUrl))
+                {
+                    <img src="@Model.Event.ImageUrl"
+                         alt="@Model.Event.EventName"
+                         class="preview-image mb-3" />
+                }
+                else
+                {
+                    <div class="preview-placeholder mb-3">
+                        <i class="bi bi-image fs-1 text-muted"></i>
+                        <p class="text-muted mb-0">No event image uploaded</p>
+                    </div>
+                }
+
+                <p class="mb-1">
+                    <strong>Event:</strong> @Model.Event?.EventName
+                </p>
+
+                <p class="mb-1">
+                    <strong>Type:</strong> @Model.Event?.EventType
+                </p>
+
+                <p class="mb-0 text-muted">
+                    @Model.Event?.EventDate.ToString("dd MMM yyyy")
+                </p>
+            </div>
+
+            <!-- Venue Preview -->
+            <div class="preview-card">
+                <h4 class="fw-bold mb-3">Selected Venue</h4>
+
+                @if (!string.IsNullOrEmpty(Model.Venue?.ImageUrl))
+                {
+                    <img src="@Model.Venue.ImageUrl"
+                         alt="@Model.Venue.VenueName"
+                         class="preview-image mb-3" />
+                }
+                else
+                {
+                    <div class="preview-placeholder mb-3">
+                        <i class="bi bi-building fs-1 text-muted"></i>
+                        <p class="text-muted mb-0">No venue image uploaded</p>
+                    </div>
+                }
+
+                <p class="mb-1">
+                    <strong>Venue:</strong> @Model.Venue?.VenueName
+                </p>
+
+                <p class="mb-1">
+                    <strong>Location:</strong> @Model.Venue?.Location
+                </p>
+
+                <p class="mb-0 text-muted">
+                    Capacity: @Model.Venue?.Capacity Guests
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .preview-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    }
+
+    .preview-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 14px;
+    }
+
+    .preview-placeholder {
+        width: 100%;
+        height: 220px;
+        background: #f1f3f5;
+        border-radius: 14px;
+        border: 1px solid #dee2e6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

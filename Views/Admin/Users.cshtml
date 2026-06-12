@@ -1,0 +1,89 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using EventEaseSystem.Models
+@model IEnumerable<ApplicationUser>
+
+@{
+    ViewData["Title"] = "User Management";
+    var allRoles = new List<string> { "Admin", "BookingSpecialist" };
+}
+
+<header class="admin-hero mb-5">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold">Admin Control Panel</h1>
+        <p class="lead">Manage user permissions and account access</p>
+    </div>
+</header>
+
+<div class="container pb-5">
+
+    <div class="admin-card">
+
+        <div class="admin-card-header">
+            <h5><i class="bi bi-people"></i> Registered Users</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role Assignment</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="fw-semibold">@user.FirstName @user.LastName</span>
+                            </td>
+
+                            <td class="text-muted">@user.Email</td>
+
+                            <td style="min-width: 250px;">
+                                <form asp-controller="Admin" asp-action="ChangeRole" method="post" class="d-flex align-items-center gap-2">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+
+                                    <select name="role" class="form-select form-select-sm admin-select">
+                                        @{
+                                            var userRoles = await RenderRoles(user);
+                                        }
+                                        @foreach (var role in allRoles)
+                                        {
+                                            <option value="@role" selected="@userRoles.Contains(role)">@role</option>
+                                        }
+                                    </select>
+
+                                    <button type="submit" class="btn btn-sm btn-update">Update</button>
+                                </form>
+                            </td>
+
+                            <td class="text-center">
+                                <form asp-controller="Admin" asp-action="DeleteUser" method="post"
+                                      onsubmit="return confirm('Remove @user.FirstName?');">
+                                    <input type="hidden" name="userId" value="@user.Id" />
+
+                                    <button type="submit" class="btn btn-sm btn-delete">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+@functions {
+    public async Task<IEnumerable<string>> RenderRoles(ApplicationUser user)
+    {
+        var userManager = Context.RequestServices.GetService(typeof(UserManager<ApplicationUser>)) as UserManager<ApplicationUser>;
+        return userManager == null ? Enumerable.Empty<string>() : await userManager.GetRolesAsync(user);
+    }
+}

@@ -1,0 +1,356 @@
+﻿@model IEnumerable<EventEaseSystem.Models.Event>
+
+@{
+    ViewData["Title"] = "Events";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Events</h2>
+            <p class="text-muted">Manage and explore upcoming events</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-create">
+            + Add Event
+        </a>
+    </div>
+
+    <!-- Advanced Search and Filters -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">Search</label>
+                    <input type="text"
+                           id="searchInput"
+                           class="form-control"
+                           placeholder="Search by event name, venue, or description..." />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">Event Type</label>
+                    <select id="eventTypeFilter" class="form-select">
+                        <option value="">All Types</option>
+                        <option value="Conference">Conference</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Concert">Concert</option>
+                        <option value="Festival">Festival</option>
+                        <option value="Wedding">Wedding</option>
+                        <option value="Birthday">Birthday</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">Start Date</label>
+                    <input type="date"
+                           id="startDateFilter"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">End Date</label>
+                    <input type="date"
+                           id="endDateFilter"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold small text-muted">Availability</label>
+                    <select id="availabilityFilter" class="form-select">
+                        <option value="">All Venues</option>
+                        <option value="true">Available</option>
+                        <option value="false">Unavailable</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end">
+                    <button type="button" id="resetFilters" class="btn btn-outline-secondary">
+                        Reset Filters
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Cards -->
+    <div id="eventsContainer">
+        <div class="row g-4">
+
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 event-item"
+                     data-event-type="@item.EventType"
+                     data-event-date="@item.EventDate.ToString("yyyy-MM-dd")"
+                     data-availability="@(item.Venue?.Availability.ToString().ToLower() ?? "false")">
+
+                    <div class="event-card">
+
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl"
+                                 alt="@item.EventName"
+                                 class="event-image" />
+                        }
+                        else
+                        {
+                            <div class="event-image-placeholder">
+                                <i class="bi bi-image fs-1 text-muted"></i>
+                                <span class="text-muted small">No Image</span>
+                            </div>
+                        }
+
+                        <div class="event-content">
+
+                            <h5 class="fw-bold event-name">@item.EventName</h5>
+
+                            @if (!string.IsNullOrWhiteSpace(item.EventType))
+                            {
+                                <span class="badge bg-primary mb-2 event-type">
+                                    @item.EventType
+                                </span>
+                            }
+
+                            <p class="text-muted event-date">
+                                @item.EventDate.ToString("dd MMM yyyy")
+                            </p>
+
+                            <p class="fw-bold event-venue">
+                                Venue: @item.Venue?.VenueName
+                            </p>
+
+                            @if (item.Venue != null)
+                            {
+                                if (item.Venue.Availability)
+                                {
+                                    <span class="badge bg-success mb-2">Venue Available</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger mb-2">Venue Unavailable</span>
+                                }
+                            }
+
+                            <p class="text-muted event-attendees">
+                                @item.ExpectedAttendees attendees
+                            </p>
+
+                            <p class="text-muted event-time">
+                                @item.StartTime - @item.EndTime
+                            </p>
+
+                            <p class="text-muted event-description">
+                                @item.Description
+                            </p>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <a asp-action="Edit" asp-route-id="@item.EventId" class="btn btn-sm btn-edit">Edit</a>
+                                <a asp-action="Details" asp-route-id="@item.EventId" class="btn btn-sm btn-details">Details</a>
+                                <a asp-action="Delete" asp-route-id="@item.EventId" class="btn btn-sm btn-delete">Delete</a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <div id="noResultsMessage" class="text-center py-5" style="display:none;">
+        <h5 class="text-muted">No events found</h5>
+        <p class="text-muted">Try changing your search or filter options.</p>
+    </div>
+
+    <div class="text-center mt-4">
+        <button id="prevBtn" class="btn btn-outline-primary btn-sm">Previous</button>
+        <span id="pageInfo" class="mx-3"></span>
+        <button id="nextBtn" class="btn btn-outline-primary btn-sm">Next</button>
+    </div>
+
+</div>
+
+<style>
+    .event-card {
+        overflow: hidden;
+        border-radius: 15px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+        transition: 0.3s ease;
+        height: 100%;
+    }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+        }
+
+    .event-image {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .event-image-placeholder {
+        width: 100%;
+        height: 220px;
+        background: #f1f3f5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .event-content {
+        padding: 20px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        const itemsPerPage = 6;
+        let currentPage = 1;
+
+        const items = Array.from(document.querySelectorAll(".event-item"));
+
+        const searchInput = document.getElementById("searchInput");
+        const eventTypeFilter = document.getElementById("eventTypeFilter");
+        const startDateFilter = document.getElementById("startDateFilter");
+        const endDateFilter = document.getElementById("endDateFilter");
+        const availabilityFilter = document.getElementById("availabilityFilter");
+        const resetFilters = document.getElementById("resetFilters");
+
+        function filterItems() {
+            const search = searchInput.value.toLowerCase().trim();
+            const selectedType = eventTypeFilter.value;
+            const selectedStartDate = startDateFilter.value;
+            const selectedEndDate = endDateFilter.value;
+            const selectedAvailability = availabilityFilter.value;
+
+            return items.filter(item => {
+                const name = item.querySelector(".event-name").innerText.toLowerCase();
+                const venue = item.querySelector(".event-venue").innerText.toLowerCase();
+                const desc = item.querySelector(".event-description").innerText.toLowerCase();
+
+                const eventType = item.dataset.eventType;
+                const eventDate = item.dataset.eventDate;
+                const availability = item.dataset.availability;
+
+                const matchesSearch =
+                    name.includes(search) ||
+                    venue.includes(search) ||
+                    desc.includes(search);
+
+                const matchesType =
+                    selectedType === "" || eventType === selectedType;
+
+                const matchesStartDate =
+                    selectedStartDate === "" || eventDate >= selectedStartDate;
+
+                const matchesEndDate =
+                    selectedEndDate === "" || eventDate <= selectedEndDate;
+
+                const matchesAvailability =
+                    selectedAvailability === "" || availability === selectedAvailability;
+
+                return matchesSearch &&
+                    matchesType &&
+                    matchesStartDate &&
+                    matchesEndDate &&
+                    matchesAvailability;
+            });
+        }
+
+        function render() {
+            const filtered = filterItems();
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+
+            items.forEach(item => item.style.display = "none");
+
+            filtered.slice(start, end).forEach(item => {
+                item.style.display = "block";
+            });
+
+            document.getElementById("noResultsMessage").style.display =
+                filtered.length === 0 ? "block" : "none";
+
+            document.getElementById("pageInfo").innerText =
+                `Page ${currentPage} of ${Math.ceil(filtered.length / itemsPerPage) || 1}`;
+
+            document.getElementById("prevBtn").disabled = currentPage === 1;
+            document.getElementById("nextBtn").disabled = end >= filtered.length;
+        }
+
+        function resetAllFilters() {
+            searchInput.value = "";
+            eventTypeFilter.value = "";
+            startDateFilter.value = "";
+            endDateFilter.value = "";
+            availabilityFilter.value = "";
+
+            currentPage = 1;
+            render();
+        }
+
+        searchInput.addEventListener("input", () => {
+            currentPage = 1;
+            render();
+        });
+
+        eventTypeFilter.addEventListener("change", () => {
+            currentPage = 1;
+            render();
+        });
+
+        startDateFilter.addEventListener("change", () => {
+            currentPage = 1;
+            render();
+        });
+
+        endDateFilter.addEventListener("change", () => {
+            currentPage = 1;
+            render();
+        });
+
+        availabilityFilter.addEventListener("change", () => {
+            currentPage = 1;
+            render();
+        });
+
+        resetFilters.addEventListener("click", resetAllFilters);
+
+        document.getElementById("prevBtn").addEventListener("click", () => {
+            currentPage--;
+            render();
+        });
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+            currentPage++;
+            render();
+        });
+
+        render();
+    </script>
+}

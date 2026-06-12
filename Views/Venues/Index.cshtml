@@ -1,0 +1,127 @@
+﻿@model IEnumerable<EventEaseSystem.Models.Venue>
+
+@{
+    ViewData["Title"] = "Venues";
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-0">Venues</h2>
+            <p class="text-muted">Manage and explore available venues</p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-create">+ Add Venue</a>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-4">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search venues by name, location, or capacity..." />
+    </div>
+
+    <!-- Cards -->
+    <div class="row g-4" id="venueContainer">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 venue-item">
+                <div class="venue-card">
+
+                    <div class="venue-image">
+                        <img src="@item.ImageUrl" />
+                    </div>
+
+                    <div class="venue-content">
+                        <h5 class="fw-bold venue-name">@item.VenueName</h5>
+
+                        <p class="text-muted small venue-location">
+                            <a href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(item.Location)"
+                               target="_blank" class="text-decoration-none text-muted">
+                                <i class="fa-solid fa-location-dot" style="color: #d51055;"></i> @item.Location
+                            </a>
+                        </p>
+
+                        <p class="text-muted venue-capacity">Capacity: @item.Capacity</p>
+
+                        <div class="venue-actions">
+                            <a asp-action="Edit" asp-route-id="@item.VenueId" class="btn btn-sm btn-edit">Edit</a>
+                            <a asp-action="Details" asp-route-id="@item.VenueId" class="btn btn-sm btn-details">Details</a>
+                            <a asp-action="Delete" asp-route-id="@item.VenueId" class="btn btn-sm btn-delete">Delete</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+    </div>
+
+    <!--  Pagination -->
+    <div class="text-center mt-4">
+        <button id="prevBtn" class="btn btn-outline-primary btn-sm">Previous</button>
+        <span id="pageInfo" class="mx-3"></span>
+        <button id="nextBtn" class="btn btn-outline-primary btn-sm">Next</button>
+    </div>
+
+</div>
+
+<!-- Script -->
+<script>
+    const itemsPerPage = 6;
+    let currentPage = 1;
+
+    const items = Array.from(document.querySelectorAll(".venue-item"));
+    const searchInput = document.getElementById("searchInput");
+
+    function filterItems() {
+        const search = searchInput.value.toLowerCase();
+
+        return items.filter(item => {
+            const name = item.querySelector(".venue-name").innerText.toLowerCase();
+            const location = item.querySelector(".venue-location").innerText.toLowerCase();
+            const capacity = item.querySelector(".venue-capacity").innerText.toLowerCase();
+
+            return name.includes(search) || location.includes(search) || capacity.includes(search);
+        });
+    }
+
+    function render() {
+        const filtered = filterItems();
+
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+
+        items.forEach(item => item.style.display = "none");
+
+        filtered.slice(start, end).forEach(item => item.style.display = "block");
+
+        document.getElementById("pageInfo").innerText =
+            `Page ${currentPage} of ${Math.ceil(filtered.length / itemsPerPage) || 1}`;
+
+        document.getElementById("prevBtn").disabled = currentPage === 1;
+        document.getElementById("nextBtn").disabled = end >= filtered.length;
+    }
+
+    searchInput.addEventListener("input", () => {
+        currentPage = 1;
+        render();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+        currentPage--;
+        render();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        currentPage++;
+        render();
+    });
+
+    // Initial render
+    render();
+</script>

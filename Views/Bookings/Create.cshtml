@@ -1,0 +1,105 @@
+﻿@model EventEaseSystem.Models.Booking
+@using Microsoft.AspNetCore.Identity
+@using EventEaseSystem.Models
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Create Booking";
+    var user = await UserManager.GetUserAsync(User);
+}
+
+<div class="container py-5">
+
+    <div class="booking-form-card">
+
+        <h2 class="fw-bold mb-3">Create Booking</h2>
+        <p class="text-muted mb-4">Fill in the details to create a new booking</p>
+
+        <form asp-action="Create">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Venue -->
+            <div class="mb-3">
+                <label asp-for="VenueId" class="form-label">Venue</label>
+                <select asp-for="VenueId" class="form-select" asp-items="ViewBag.VenueId">
+                    <option value="">-- Select Venue --</option>
+                </select>
+            </div>
+
+            <!-- Event -->
+            <div class="mb-3">
+                <label asp-for="EventId" class="form-label">Event</label>
+                <select asp-for="EventId" class="form-select" asp-items="ViewBag.EventId">
+                    <option value="">-- Select Event --</option>
+                </select>
+            </div>
+
+            <!-- User -->
+            <div class="mb-3">
+                <label class="form-label">User</label>
+                <input class="form-control"
+                       value="@($"{user?.FirstName} {user?.LastName}")"
+                       readonly />
+
+                <!-- Hidden UserId -->
+                <input type="hidden" asp-for="UserId" value="@user?.Id" />
+            </div>
+
+            <!-- Customer Name -->
+            <div class="mb-3">
+                <label asp-for="CustomerName" class="form-label"></label>
+                <input asp-for="CustomerName" class="form-control" />
+                <span asp-validation-for="CustomerName" class="text-danger"></span>
+            </div>
+
+            <!-- Booking Date -->
+            <div class="mb-3">
+                <label asp-for="BookingDate" class="form-label"></label>
+                <input asp-for="BookingDate"
+                       class="form-control"
+                       type="date"
+                       value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="BookingDate" class="text-danger"></span>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="">-- Select Status --</option>
+                    <option>Pending</option>
+                    <option>Approved</option>
+                    <option>Rejected</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+
+            <!-- Created At -->
+            <div class="mb-3">
+                <label asp-for="CreatedAt" class="form-label"></label>
+                <input class="form-control"
+                       type="datetime-local"
+                       value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                       readonly />
+
+                <!-- Hidden field to send value -->
+                <input type="hidden" asp-for="CreatedAt" value="@DateTime.Now" />
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-create">
+                    Create Booking
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>

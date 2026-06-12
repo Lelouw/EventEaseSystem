@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="landing-container">
+    <div class="hero-section">
+        <h1 class="hero-title">Welcome to EventEase Management System </h1>
+        <p class="hero-subtitle">
+            Plan, manage, and book events effortlessly.
+        </p>
+
+        @if (User.Identity.IsAuthenticated)
+        {
+
+            <div class="hero-buttons">
+                <a class="btn-primary" asp-controller="Bookings" asp-action="Index">Manage Bookings</a>
+                <a class="btn-secondary" asp-controller="Events">Manage Events</a>
+            </div>
+        }
+        else
+        {
+            <div class="hero-buttons">
+                <a class="btn-primary" href="/Identity/Account/Register">Get Started</a>
+                <a class="btn-secondary" href="/Identity/Account/Login">Login</a>
+            </div>
+        }
+
+    </div>
+
+    <div class="features-section">
+        <div class="feature-card">
+            <h3>Easy Event Booking</h3>
+            <p>Create and manage events with just a few clicks.</p>
+            <a class="btn-primary" asp-controller="Events">Manage Events</a>
+        </div>
+
+        <div class="feature-card">
+            <h3> Smart Scheduling</h3>
+            <p>Organize dates and avoid conflicts effortlessly.</p>
+            <a class="btn-primary" asp-controller="Venues">Manage Venues</a>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="feature-card">
+                <h3>User Management</h3>
+                <p>Manage attendees, memberships, and approvals.</p>
+                <a class="btn-primary" asp-controller="Admin" asp-action="Users">Manage users</a>
+            </div>
+        }
+
+       
+    </div>
+</div>

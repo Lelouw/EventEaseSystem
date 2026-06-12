@@ -1,0 +1,296 @@
+﻿@model EventEaseSystem.Models.Event
+
+@{
+    ViewData["Title"] = "Event Details";
+}
+
+<div class="container py-5">
+
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        @if (!string.IsNullOrEmpty(Model.EventType))
+        {
+            <span class="badge bg-primary rounded-pill px-3 py-2 mb-3">
+                @Model.EventType
+            </span>
+        }
+
+        <h1 class="fw-bold display-5 mb-2">@Model.EventName</h1>
+
+        <p class="text-muted fs-5">
+            @Model.EventDate.ToString("dddd, dd MMMM yyyy") |
+            @Model.StartTime - @Model.EndTime
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Left Side: Event Image and Event Details -->
+        <div class="col-lg-8">
+            <div class="details-card h-100">
+
+                <div class="row g-4 align-items-start">
+
+                    <!-- Event Image -->
+                    <div class="col-md-5">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl"
+                                 alt="@Model.EventName"
+                                 class="event-main-image" />
+                        }
+                        else
+                        {
+                            <div class="event-image-empty">
+                                <i class="bi bi-image fs-1 text-muted"></i>
+                                <p class="text-muted mt-2 mb-0">No event image uploaded</p>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Event Information -->
+                    <div class="col-md-7">
+
+                        <h4 class="fw-bold mb-3">Event Information</h4>
+
+                        <div class="detail-block">
+                            <span class="detail-label">Description</span>
+                            <p class="detail-text">@Model.Description</p>
+                        </div>
+
+                        <div class="row g-3 mt-2">
+                            <div class="col-sm-6">
+                                <div class="info-box">
+                                    <span>Date</span>
+                                    <strong>@Model.EventDate.ToString("dd MMM yyyy")</strong>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="info-box">
+                                    <span>Time</span>
+                                    <strong>@Model.StartTime - @Model.EndTime</strong>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="info-box">
+                                    <span>Expected Guests</span>
+                                    <strong>@Model.ExpectedAttendees</strong>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="info-box">
+                                    <span>Event Type</span>
+                                    <strong>
+                                        @if (!string.IsNullOrEmpty(Model.EventType))
+                                        {
+                                            @Model.EventType
+                                        }
+                                        else
+                                        {
+                                            <span>Not specified</span>
+                                        }
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="mt-4 d-flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@Model.EventId" class="btn btn-create">
+                        Edit Event
+                    </a>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Back to Events
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Right Side: Venue Image and Venue Details -->
+        <div class="col-lg-4">
+            <div class="venue-side-card h-100">
+
+                <div class="venue-card-header">
+                    <h5 class="fw-bold mb-0">Venue Details</h5>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Venue?.ImageUrl))
+                {
+                    <img src="@Model.Venue.ImageUrl"
+                         alt="@Model.Venue.VenueName"
+                         class="venue-side-image" />
+                }
+                else
+                {
+                    <div class="venue-image-empty">
+                        <i class="bi bi-building fs-1 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No venue image uploaded</p>
+                    </div>
+                }
+
+                <div class="p-4">
+
+                    <h4 class="fw-bold mb-1">@Model.Venue?.VenueName</h4>
+
+                    <p class="text-muted mb-3">
+                        @Model.Venue?.Location
+                    </p>
+
+                    @if (Model.Venue != null)
+                    {
+                        if (Model.Venue.Availability)
+                        {
+                            <span class="badge bg-success mb-3">
+                                Venue Available
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger mb-3">
+                                Venue Unavailable
+                            </span>
+                        }
+
+                        <div class="venue-info-row">
+                            <span>Capacity</span>
+                            <strong>@Model.Venue.Capacity Guests</strong>
+                        </div>
+                    }
+
+                    <div class="d-grid mt-4">
+                        <a asp-controller="Venues"
+                           asp-action="Details"
+                           asp-route-id="@Model.VenueId"
+                           class="btn btn-secondary">
+                            View Venue
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .details-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .event-main-image {
+        width: 100%;
+        height: 360px;
+        object-fit: cover;
+        border-radius: 16px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.12);
+    }
+
+    .event-image-empty {
+        height: 360px;
+        background: #f1f3f5;
+        border-radius: 16px;
+        border: 1px solid #dee2e6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .detail-block {
+        margin-bottom: 20px;
+    }
+
+    .detail-label {
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        color: #6c757d;
+        margin-bottom: 5px;
+    }
+
+    .detail-text {
+        color: #495057;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px;
+        height: 100%;
+    }
+
+        .info-box span {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6c757d;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .info-box strong {
+            color: #212529;
+        }
+
+    .venue-side-card {
+        background: #ffffff;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .venue-card-header {
+        background: #06b6d4;
+        color: white;
+        padding: 18px 24px;
+    }
+
+    .venue-side-image {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .venue-image-empty {
+        height: 230px;
+        background: #f1f3f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .venue-info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 0;
+        border-top: 1px solid #dee2e6;
+        margin-top: 10px;
+    }
+
+        .venue-info-row span {
+            color: #6c757d;
+            font-weight: 600;
+        }
+</style>

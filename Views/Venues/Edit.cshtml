@@ -1,0 +1,107 @@
+﻿@model EventEaseSystem.Models.Venue
+
+@{
+    ViewData["Title"] = "Edit Venue";
+}
+
+<div class="auth-container">
+    <div class="auth-card venue-card">
+
+        <div class="auth-header">
+            <h2>Edit Venue </h2>
+            <p>Update venue details</p>
+        </div>
+
+        <form asp-action="Edit" enctype="multipart/form-data">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="VenueId" />
+
+            <div class="mb-3">
+                <input asp-for="VenueName" class="form-control auth-input" placeholder="Venue Name" />
+                <span asp-validation-for="VenueName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Location" class="form-control auth-input" placeholder="Location" />
+                <span asp-validation-for="Location" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <input asp-for="Capacity" class="form-control auth-input" placeholder="Capacity" />
+                <span asp-validation-for="Capacity" class="text-danger small"></span>
+            </div>
+
+            <!-- SHOW CURRENT IMAGE -->
+            <div class="mb-3">
+                <label>Current Image</label><br />
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         class="img-fluid rounded shadow-sm"
+                         style="max-height:200px;" />
+                }
+                else
+                {
+                    <p>No image uploaded</p>
+                }
+            </div>
+            <!-- UPLOAD NEW IMAGE -->
+            <div class="mb-3">
+                <label>Upload New Image</label>
+                <input type="file" name="ImageFile" class="form-control"
+                       accept="image/*"
+                       onchange="previewNewImage(event)" />
+            </div>
+
+            <!-- PREVIEW NEW IMAGE -->
+            <div id="previewContainer" style="display:none;">
+                <p class="text-muted">New Image Preview:</p>
+                <img id="previewImage"
+                     class="img-fluid rounded border shadow-sm"
+                     style="max-height:200px;" />
+            </div>
+
+
+            <button type="submit" class="btn-auth">Save Changes</button>
+
+            <div class="auth-links">
+                <a asp-action="Index">← Back to List</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        function previewNewImage(event) {
+            const input = event.target;
+            const preview = document.getElementById("previewImage");
+            const container = document.getElementById("previewContainer");
+            const currentImage = document.getElementById("currentImage");
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    container.style.display = "block";
+
+                    // Optional: fade current image
+                    if (currentImage) {
+                        currentImage.style.opacity = "0.4";
+                    }
+                };
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,252 @@
+﻿@model EventEaseSystem.Models.AdminReportViewModel
+
+@{
+    ViewData["Title"] = "System Report";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">EventEase System Report</h2>
+        <p class="text-muted">
+            A quick overview of how the system is performing.
+        </p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3">
+            <div class="report-card text-center">
+                <p class="text-muted mb-1">Total Events</p>
+                <h2 class="fw-bold">@Model.TotalEvents</h2>
+                <small class="text-muted">@Model.UpcomingEvents upcoming</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card text-center">
+                <p class="text-muted mb-1">Total Venues</p>
+                <h2 class="fw-bold">@Model.TotalVenues</h2>
+                <small class="text-muted">@Model.AvailableVenues available</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card text-center">
+                <p class="text-muted mb-1">Total Bookings</p>
+                <h2 class="fw-bold">@Model.TotalBookings</h2>
+                <small class="text-muted">@Model.PendingBookings pending</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="report-card text-center">
+                <p class="text-muted mb-1">Total Capacity</p>
+                <h2 class="fw-bold">@Model.TotalCapacity</h2>
+                <small class="text-muted">Across all venues</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Extra Insight Card -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <p class="text-muted mb-1">Most Booked Venue</p>
+                <h5 class="fw-bold mb-0">
+                    @Model.MostBookedVenue
+                </h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <p class="text-muted mb-1">Upcoming Events</p>
+                <h5 class="fw-bold mb-0">@Model.UpcomingEvents</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <p class="text-muted mb-1">Past Events</p>
+                <h5 class="fw-bold mb-0">@Model.PastEvents</h5>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="report-card">
+                <h5 class="fw-bold mb-3">Booking Status</h5>
+                <canvas id="bookingChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="report-card">
+                <h5 class="fw-bold mb-3">Venue Availability</h5>
+                <canvas id="venueChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4">
+
+        <!-- Recent Bookings -->
+        <div class="col-lg-6">
+            <div class="report-card">
+                <h5 class="fw-bold mb-3">Recent Bookings</h5>
+
+                @if (Model.RecentBookings.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Event</th>
+                                    <th>Venue</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var booking in Model.RecentBookings)
+                                {
+                                    <tr>
+                                        <td>@booking.CustomerName</td>
+                                        <td>@booking.Event?.EventName</td>
+                                        <td>@booking.Venue?.VenueName</td>
+                                        <td>
+                                            <span class="badge bg-secondary">
+                                                @booking.Status
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No recent bookings found.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Recent Events -->
+        <div class="col-lg-6">
+            <div class="report-card">
+                <h5 class="fw-bold mb-3">Recent Events</h5>
+
+                @if (Model.RecentEvents.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Venue</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var evt in Model.RecentEvents)
+                                {
+                                    <tr>
+                                        <td>@evt.EventName</td>
+                                        <td>@evt.Venue?.VenueName</td>
+                                        <td>@evt.EventDate.ToString("dd MMM yyyy")</td>
+                                        <td>
+                                            <span class="badge bg-primary">
+                                                @evt.EventType
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No recent events found.</p>
+                }
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .report-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+        height: 100%;
+    }
+
+        .report-card h2 {
+            color: #212529;
+        }
+
+    .table th {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+
+    .table td {
+        font-size: 0.9rem;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const bookingChart = document.getElementById('bookingChart');
+
+    new Chart(bookingChart, {
+        type: 'pie',
+        data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+                data: [
+    @Model.ApprovedBookings,
+    @Model.PendingBookings,
+    @Model.RejectedBookings
+                ],
+                borderWidth: 1
+            }]
+        }
+    });
+
+    const venueChart = document.getElementById('venueChart');
+
+    new Chart(venueChart, {
+        type: 'bar',
+        data: {
+            labels: ['Available', 'Unavailable'],
+            datasets: [{
+                label: 'Venues',
+                data: [
+    @Model.AvailableVenues,
+    @Model.UnavailableVenues
+                ],
+                borderWidth: 1
+            }]
+        }
+    });
+</script>
